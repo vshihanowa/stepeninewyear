@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новогодний лабиринт степеней</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#edf5f1;--ink:#20352f;--muted:#6d827a;--pine:#17634f;--pine2:#e0f0e8;--red:#c94d5a;--gold:#e5b957;--ice:#e7f4fb;--line:#d8e7df;--white:#fff;--shadow:0 18px 48px rgba(28,74,57,.12)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Montserrat,Arial,sans-serif;background:radial-gradient(circle at 8% 8%,#fff7dd 0,transparent 23%),radial-gradient(circle at 92% 18%,#dceefa 0,transparent 25%),linear-gradient(180deg,#edf6f1,#f5f7f4 65%,#e8f1ed);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.38;background-image:radial-gradient(#fff 1.5px,transparent 1.5px),radial-gradient(#b8d7ca 1px,transparent 1px);background-size:73px 73px,111px 111px;background-position:0 0,30px 35px}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.flake{position:absolute;top:-35px;color:#fff;opacity:.95;text-shadow:0 1px 7px #8fb7a8,0 0 9px #fff;animation:fall linear infinite;will-change:transform;user-select:none}
+@keyframes fall{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}50%{transform:translate3d(28px,52vh,0) rotate(150deg)}100%{transform:translate3d(-18px,112vh,0) rotate(320deg)}}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:auto;padding:25px 18px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--pine);font-size:12px;font-weight:900;letter-spacing:.11em}
+.brand-mark{width:34px;height:34px;border-radius:12px;background:var(--pine);color:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 5px 13px #17634f33}
+.progress-wrap{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;font-weight:800}
+.progress{width:150px;height:9px;background:#dce9e2;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pine),#76b99a);border-radius:20px;transition:width .3s}
+.hero{text-align:center;margin:10px auto 25px;max-width:760px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:30px;padding:8px 14px;color:var(--pine);font-size:11px;font-weight:900;letter-spacing:.07em;box-shadow:0 4px 14px #305b4610}
+h1{font-size:clamp(31px,5vw,49px);line-height:1.07;margin:15px 0 10px;letter-spacing:-.045em;color:#1c4d3e}
+.hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.65}
+.layout{display:grid;grid-template-columns:1fr 295px;gap:17px;align-items:start}
+.card{background:#ffffffed;border:1px solid #dce9e2;border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.game{padding:23px}
+.side{padding:21px;position:sticky;top:15px}
+.map-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.map-head strong{font-size:13px;color:#2d4d40}
+.level{font-size:11px;color:var(--pine);font-weight:800;background:#e8f4ed;padding:7px 10px;border-radius:20px}
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:22px}
+.node{min-height:67px;border:1px solid var(--line);border-radius:15px;background:#f8fbf9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9aaea4;position:relative}
+.node b{font-size:19px}.node small{font-size:10px;font-weight:800}
+.node.done{background:#e2f3e8;border-color:#b9dfc7;color:#28714e}
+.node.current{background:#fff5d9;border:2px solid var(--gold);color:#946b13;box-shadow:0 5px 15px #d9b45b35}
+.node.locked{opacity:.55}
+.question-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.qnum{background:var(--pine);color:white;width:35px;height:35px;border-radius:11px;display:grid;place-items:center;font-weight:900}
+.qmeta{font-size:11px;color:var(--muted);font-weight:800}
+.question h2{font-size:21px;margin:0 0 8px;line-height:1.35}
+.instruction{font-size:13px;color:var(--muted);margin:0 0 17px;line-height:1.55}
+.expression{background:linear-gradient(135deg,#e9f4ed,#eaf5fb);border:1px solid #dcebe3;border-radius:17px;padding:20px;text-align:center;font-size:clamp(26px,4vw,36px);font-weight:900;margin-bottom:17px;color:#204e3d;min-height:82px;display:grid;place-items:center}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.answer{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:15px 10px;font-size:16px;font-weight:900;color:var(--ink);cursor:pointer;transition:.15s}
+.answer:hover{border-color:var(--pine);transform:translateY(-2px);background:#f7fcf8}
+.answer:disabled{cursor:default;transform:none;opacity:.95}
+.answer.correct{background:#e1f4e8;border-color:#9bd3ad;color:#246b47}
+.answer.wrong{background:#ffeaeb;border-color:#efb8bf;color:#a83d4c}
+.feedback{margin-top:13px;border-radius:14px;padding:13px 14px;font-size:13px;line-height:1.55;display:none}
+.feedback.show{display:block}.feedback.good{background:#e5f5e9;color:#246b47}.feedback.bad{background:#fff0ed;color:#9e4b38}
+.nextrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+.hint{font-size:11px;color:var(--muted);line-height:1.5;max-width:65%;visibility:hidden;opacity:0;transition:opacity .2s}.hint.show{visibility:visible;opacity:1}
+.primary{border:0;background:var(--pine);color:white;padding:13px 17px;border-radius:13px;font-weight:900;cursor:pointer;box-shadow:0 7px 18px #17634f2b;transition:.15s}
+.primary:hover{background:#104f3f;transform:translateY(-1px)}
+.primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.side h3{margin:0 0 14px;font-size:16px;color:#285240}
+.rule{display:flex;gap:10px;margin:12px 0;align-items:flex-start}
+.rule-icon{width:30px;height:30px;border-radius:10px;background:#e7f3eb;color:var(--pine);display:grid;place-items:center;font-weight:900;flex-shrink:0}
+.rule p{margin:0;font-size:11px;line-height:1.5;color:var(--muted)}
+.rule b{color:var(--ink);display:block;font-size:12px;margin-bottom:2px}
+.tip{margin-top:16px;background:#edf6fb;border:1px solid #deedf5;border-radius:14px;padding:12px;font-size:11px;line-height:1.55;color:#4d7180}
+.side-foot{margin-top:16px;border-top:1px solid var(--line);padding-top:13px;color:var(--muted);font-size:11px;line-height:1.5}
+.newrun{width:100%;margin-top:13px;background:#fff8e6;border:1px solid #f0dfb2;color:#8a681d;padding:11px 12px;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer}
+.overlay{display:none;position:fixed;inset:0;background:#17352dcc;z-index:5;align-items:center;justify-content:center;padding:18px}
+.overlay.show{display:flex}
+.modal{max-width:520px;width:100%;background:#fff;border:1px solid #e6e9d8;border-radius:27px;padding:32px;text-align:center;box-shadow:0 25px 80px #10271e55}
+.trophy{font-size:55px;margin-bottom:8px}
+.modal h2{font-size:29px;margin:0 0 11px;color:#1c4d3e}
+.modal p{color:var(--muted);line-height:1.65;font-size:14px}
+.gift{background:linear-gradient(135deg,#fff5d9,#e7f5eb);border:1px dashed #d4ae53;border-radius:17px;padding:18px;margin:17px 0;color:#745515;font-weight:900;font-size:18px}
+.gift small{display:block;font-size:11px;color:#777b6d;font-weight:600;margin-top:7px;line-height:1.5}
+.restart{background:#edf5ef;color:var(--pine);border:0;border-radius:13px;padding:12px 16px;font-weight:900;cursor:pointer;margin-left:7px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.side{position:static;order:2}.game{padding:17px}}
+@media(max-width:430px){.wrap{padding:17px 11px 32px}.progress{width:85px}.answers{grid-template-columns:1fr}.node{min-height:58px}.hero p{font-size:13px}.hint{max-width:58%}}
+</style></head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="wrap">
+<header><div class="brand"><span class="brand-mark">❄</span> ЗИМНИЙ МАТЕМАТИЧЕСКИЙ КВЕСТ</div><div class="progress-wrap"><span id="progressText">0 из 8</span><div class="progress"><span id="progressBar"></span></div></div></header>
+<section class="hero"><span class="eyebrow">🎄 НОВОГОДНЯЯ МИССИЯ · СПАСИ ПРАЗДНИК</span><h1>Снежный лабиринт степеней</h1><p>Снеговик спрятал подарок за восемью дверями. Решай примеры, выбирай правильные ответы и прокладывай путь к финалу. В каждой новой игре тебя ждут другие задания!</p></section>
+<div class="layout">
+<main class="card game">
+<div class="map-head"><strong>❄ ТВОЙ МАРШРУТ</strong><span class="level" id="levelLabel">Дверь 1 / 8</span></div><div class="map" id="map"></div>
+<div class="question-top"><div class="qnum" id="qnum">1</div><div class="qmeta" id="qmeta">ДВЕРЬ 1</div></div>
+<section class="question"><h2 id="qtitle"></h2><p class="instruction" id="instruction"></p><div class="expression" id="expression"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback" role="status"></div><div class="nextrow"><div class="hint" id="hint"></div><button class="primary" id="nextBtn" disabled>Дальше →</button></div></section>
+</main>
+<aside class="card side">
+<h3>🎁 Шпаргалка путешественника</h3>
+<div class="rule"><div class="rule-icon">aⁿ</div><p><b>Что такое степень</b>Основание умножаем само на себя столько раз, сколько показывает показатель.</p></div>
+<div class="rule"><div class="rule-icon">×</div><p><b>Умножение степеней</b>Основание одинаковое? Показатели складываем.</p></div>
+<div class="rule"><div class="rule-icon">÷</div><p><b>Деление степеней</b>Основание одинаковое? Из показателей вычитаем.</p></div>
+<div class="rule"><div class="rule-icon">( )</div><p><b>Степень степени</b>Показатели перемножаем.</p></div>
+<div class="rule"><div class="rule-icon">²</div><p><b>Квадрат числа</b>Число умножается само на себя: 5² = 5 · 5.</p></div>
+<div class="tip">💡 <b>Зимний лайфхак:</b> сначала найди одинаковое основание. Только потом решай, какое правило использовать.</div>
+<div class="side-foot">Каждый запуск создаёт новый набор чисел, букв и примеров. Можно тренироваться снова и снова.</div>
+<button class="newrun" id="newRunBtn">🔀 Новая случайная игра</button>
+</aside>
+</div></div>
+<div class="overlay" id="finish"><div class="modal"><div class="trophy">🎅🏻</div><h2>Подарок найден!</h2><p>Все восемь дверей открыты. Новогодняя миссия выполнена!</p><div class="gift">🎁 ОДИН УРОК БЕЗ ДОМАШНЕГО ЗАДАНИЯ<small>Ты сам выбираешь, когда использовать подарок. Просто заранее напомни об этом учителю.</small></div><button class="primary" onclick="newGame()">Сыграть с новыми заданиями</button><button class="restart" onclick="document.getElementById('finish').classList.remove('show')">Закрыть</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rand(0,a.length-1)];
+const shuffle=a=>{let b=[...a];for(let i=b.length-1;i>0;i--){let j=rand(0,i);[b[i],b[j]]=[b[j],b[i]]}return b};
+const supers={0:"⁰",1:"¹",2:"²",3:"³",4:"⁴",5:"⁵",6:"⁶",7:"⁷",8:"⁸",9:"⁹",10:"¹⁰",11:"¹¹",12:"¹²"};
+const pow=(base,n)=>supers[n]||`^${n}`;
+const letter=()=>pick(["a","b","x","m","y","c"]);
+function uniqueOptions(correct,wrong){return shuffle([...new Set([String(correct),...wrong.map(String)].filter((v,i,a)=>a.indexOf(v)===i))].slice(0,4))}
+function numericQuestion(){
+ const base=pick([2,3,4,5,6]), exp=rand(2,4), val=base**exp;
+ let wrong=[base*exp, val+base, Math.max(1,val-base), base**(exp-1), val+1].filter(x=>x!==val);
+ return {tag:"ВЫЧИСЛЕНИЕ СТЕПЕНИ",title:"Сколько снежинок получится?",instruction:"Вычисли степень и выбери правильный ответ.",expr:`${base}${pow(base,exp)} = ?`,answers:uniqueOptions(val,shuffle(wrong)),correctText:String(val),hint:`Запиши основание ${base} множителем ${exp} раза.`,why:`${base}${pow(base,exp)} = ${Array(exp).fill(base).join(" · ")} = ${val}.`};
+}
+function meaningQuestion(){
+ let b=rand(2,6),n=rand(2,5);
+ return {tag:"СМЫСЛ СТЕПЕНИ",title:"Найди верную расшифровку",instruction:"Какая запись означает эту степень?",expr:`${b}${pow(b,n)}`,answers:shuffle([Array(n).fill(b).join(" · "),`${b} · ${n}`,Array(n).fill(b).join(" + "),`${n} · ${n}`]),correctText:Array(n).fill(b).join(" · "),hint:`Показатель ${n} показывает количество одинаковых множителей.`,why:`Основание ${b} повторяется ${n} раза: ${Array(n).fill(b).join(" · ")}.`};
+}
+function multiplyQuestion(){
+ let b=letter(),m=rand(1,5),n=rand(1,5);
+ let c=`${b}${pow(b,m+n)}`;
+ return {tag:"УМНОЖЕНИЕ СТЕПЕНЕЙ",title:"Две гирлянды объединили в одну",instruction:"Упрости выражение. Основание одинаковое.",expr:`${b}${pow(b,m)} · ${b}${pow(b,n)} = ?`,answers:shuffle([c,`${b}${pow(b,m*n)}`,`${b}${pow(b,Math.abs(m-n)||1)}`,`${b}${pow(b,m+n+1)}`]),correctText:c,hint:`При умножении степеней с одинаковым основанием показатели складываются: ${m} + ${n}.`,why:`${b}${pow(b,m)} · ${b}${pow(b,n)} = ${b}${pow(b,m+n)}. Складываем показатели: ${m} + ${n} = ${m+n}.`};
+}
+function divideQuestion(){
+ let b=letter(),n=rand(1,3),m=rand(1,4)+n;
+ let c=`${b}${pow(b,m-n)}`;
+ return {tag:"ДЕЛЕНИЕ СТЕПЕНЕЙ",title:"Сократи одинаковые множители",instruction:"Упрости выражение. Основание одинаковое.",expr:`${b}${pow(b,m)} : ${b}${pow(b,n)} = ?`,answers:shuffle([c,`${b}${pow(b,m+n)}`,`${b}${pow(b,m*n)}`,`${b}${pow(b,n-m)}`]),correctText:c,hint:`При делении одинаковых оснований показатели вычитаются: ${m} − ${n}.`,why:`${b}${pow(b,m)} : ${b}${pow(b,n)} = ${b}${pow(b,m-n)}. Вычитаем: ${m} − ${n} = ${m-n}.`};
+}
+function powerPowerQuestion(){
+ let b=letter(),m=rand(2,4),n=rand(2,3),e=m*n,c=`${b}${pow(b,e)}`;
+ return {tag:"СТЕПЕНЬ СТЕПЕНИ",title:"Снежный ком из степеней",instruction:"Упрости выражение в скобках.",expr:`(${b}${pow(b,m)})${pow("",n)}`,answers:shuffle([c,`${b}${pow(b,m+n)}`,`${b}${pow(b,m**n)}`,`${b}${pow(b,m)}`]),correctText:c,hint:`Показатели при возведении степени в степень перемножаются: ${m} · ${n}.`,why:`(${b}${pow(b,m)})${pow("",n)} = ${b}${pow(b,e)}. Умножаем показатели: ${m} · ${n} = ${e}.`};
+}
+function squareQuestion(){
+ let b=rand(3,12),v=b*b,c=String(v);
+ return {tag:"КВАДРАТ ЧИСЛА",title:"Плитка на площади у ёлки",instruction:"Квадрат числа: умножь число само на себя.",expr:`${b}² = ?`,answers:uniqueOptions(v,[b*2,b+2,v+b,b**3]),correctText:c,hint:`Квадрат числа ${b} равен ${b} · ${b}.`,why:`${b}² = ${b} · ${b} = ${v}.`};
+}
+function cubeQuestion(){
+ let b=rand(2,5),v=b**3;
+ return {tag:"КУБ ЧИСЛА",title:"Собираем кубический подарок",instruction:"Вычисли куб числа: основание нужно взять множителем три раза.",expr:`${b}³ = ?`,answers:uniqueOptions(v,[b*3,b*b,b**3+b,b**2+3]),correctText:String(v),hint:`Куб числа ${b}: ${b} · ${b} · ${b}.`,why:`${b}³ = ${b} · ${b} · ${b} = ${v}.`};
+}
+function mixedQuestion(){
+ let b=pick([2,3,4,5]),a=rand(2,4),c=rand(1,3),d=rand(1,Math.min(2,a+c-1)),e=a+c-d;
+ let exp=a+c-d,answer=`${b}${pow(b,exp)}`;
+ return {tag:"СМЕШАННЫЕ ПРАВИЛА",title:"Три шага до следующей двери",instruction:"Сначала умножь степени, затем раздели результат.",expr:`${b}${pow(b,a)} · ${b}${pow(b,c)} : ${b}${pow(b,d)} = ?`,answers:shuffle([answer,`${b}${pow(b,a+c+d)}`,`${b}${pow(b,a*c-d)}`,`${b}${pow(b,Math.max(1,a+c+d))}`]),correctText:answer,hint:`Сначала сложи показатели при умножении, затем вычти показатель при делении: ${a} + ${c} − ${d}.`,why:`${b}${pow(b,a)} · ${b}${pow(b,c)} : ${b}${pow(b,d)} = ${b}${pow(b,a+c)} : ${b}${pow(b,d)} = ${b}${pow(b,exp)}.`};
+}
+function identifyRuleQuestion(){
+ const tasks=[
+  {expr:`p${pow("p",rand(2,4))} · p${pow("p",rand(1,3))}`,rule:"Сложить показатели",wrong:["Вычесть показатели","Перемножить показатели","Сложить основания"]},
+  {expr:`q${pow("q",rand(3,5))} : q${pow("q",rand(1,2))}`,rule:"Вычесть показатели",wrong:["Сложить показатели","Перемножить показатели","Разделить основания"]},
+  {expr:`(z${pow("z",rand(2,4))})${pow("",rand(2,3))}`,rule:"Перемножить показатели",wrong:["Сложить показатели","Вычесть показатели","Возвести основание в квадрат"]}
+ ];
+ let t=pick(tasks);
+ return {tag:"ВЫБЕРИ ПРАВИЛО",title:"Какое правило спрятано за дверью?",instruction:"Не вычисляй выражение. Выбери действие с показателями.",expr:t.expr,answers:shuffle([t.rule,...t.wrong]),correctText:t.rule,hint:"Посмотри на знак действия: умножение, деление или степень в степени.",why:`Здесь нужно: ${t.rule.toLowerCase()}.`};
+}
+function buildQuestionSet(){
+ // Случайно выбираем 8 заданий из разных типов. В каждом запуске новые числа и порядок.
+ const factories=[meaningQuestion,numericQuestion,numericQuestion,multiplyQuestion,multiplyQuestion,divideQuestion,divideQuestion,powerPowerQuestion,powerPowerQuestion,squareQuestion,cubeQuestion,mixedQuestion,identifyRuleQuestion];
+ return shuffle(factories).slice(0,8).map(fn=>fn());
+}
+let levels=[],current=0,answered=false;
+function renderMap(){
+ $('map').innerHTML=levels.map((q,i)=>`<div class="node ${i<current?'done':i===current?'current':'locked'}"><b>${i<current?'✓':i===current?'🚪':'❄'}</b><small>${i+1}</small></div>`).join('');
+ $('progressText').textContent=`${current} из ${levels.length}`;$('progressBar').style.width=`${current/levels.length*100}%`;
+ $('levelLabel').textContent=current===levels.length?'ФИНИШ':`Дверь ${current+1} / ${levels.length}`;
+}
+function render(){
+ answered=false;renderMap();const q=levels[current];
+ $('qnum').textContent=current+1;$('qmeta').textContent=`ДВЕРЬ ${current+1} · ${q.tag}`;
+ $('qtitle').textContent=q.title;$('instruction').textContent=q.instruction;$('expression').textContent=q.expr;$('hint').textContent='Подсказка: '+q.hint;$('hint').classList.remove('show');
+ $('feedback').className='feedback';$('feedback').textContent='';$('nextBtn').disabled=true;
+ $('nextBtn').textContent=current===levels.length-1?'Забрать подарок 🎁':'Дальше →';$('answers').innerHTML='';
+ q.answers.forEach(answer=>{const b=document.createElement('button');b.className='answer';b.textContent=answer;b.addEventListener('click',()=>choose(answer,b));$('answers').appendChild(b)});
+}
+function choose(answer,button){
+ if(answered)return;const q=levels[current];
+ if(String(answer)===String(q.correctText)){
+  answered=true;document.querySelectorAll('.answer').forEach(b=>{b.disabled=true;if(b===button)b.classList.add('correct')});
+  $('feedback').className='feedback show good';$('feedback').textContent='Верно! '+q.why;$('nextBtn').disabled=false;
+ }else{
+  button.classList.add('wrong');button.disabled=true;$('feedback').className='feedback show bad';$('feedback').textContent='Тупик! Попробуй другую дверь.';$('hint').classList.add('show');
+ }
+}
+$('nextBtn').addEventListener('click',()=>{if(!answered)return;if(current===levels.length-1){current=levels.length;renderMap();$('finish').classList.add('show');return}current++;render()});
+function newGame(){levels=buildQuestionSet();current=0;$('finish').classList.remove('show');render()}
+$('newRunBtn').addEventListener('click',newGame);
+function makeSnow(){const box=$('snow');for(let i=0;i<85;i++){const f=document.createElement('span');f.className='flake';f.textContent=pick(['❄','❅','❆','•']);f.style.left=Math.random()*100+'%';f.style.fontSize=rand(8,21)+'px';f.style.opacity=(Math.random()*.55+.35).toFixed(2);f.style.animationDuration=rand(8,18)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.filter=Math.random()>.72?'blur(1px)':'none';box.appendChild(f)}}
+makeSnow();newGame();
+</script></body></html>
